@@ -71,9 +71,12 @@ section above before syncing it.
 
 The essays link the book's chapters at `https://thinkinginpython.com/`
 by page and anchor, and the book links this repo's essays by GitHub
-URL in its chapters 01, 44, and 47. Neither repo checks the other's
-links: after renaming a heading here, grep the book's `Chapters/` for
-`effect-checker`.
+URL in its chapters 01, 44, and 47 and in its README. A renamed file
+or heading under `docs/` breaks those links, and GitHub still serves
+the page for a missing anchor, so nothing fails. After such a rename
+run `uv run tip effect-links` in `C:\git\ThinkingInPython`, which
+checks the book's URLs against this clone. Nothing checks the links
+that run the other way, from the essays to the book's site.
 
 ## Claims to probe again after a `ty` or Stateless upgrade
 
