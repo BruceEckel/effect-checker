@@ -1,0 +1,4 @@
+# tools/ is ordinary tooling, not a listing in an essay, so it uses
+# ruff's usual width instead of the listings' 60 columns.
+extend = "../pyproject.toml"
+line-length = 88

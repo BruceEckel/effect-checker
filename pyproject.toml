@@ -1,0 +1,77 @@
+# effect-checker: a static checker for Effect rows written in
+# typing.Annotated, with the two essays that explain it.
+#
+#   uv sync                              # create .venv with the dev tools
+#   uv run pytest                        # the checker's tests
+#   uv run python tools/check_docs.py    # essays and code still agree
+#   uv run ruff check                    # lint
+#   uv run ty check                      # type check
+#
+# The modules are flat on purpose: every listing in docs/ is the file
+# of the same name, character for character, so nothing here is an
+# installable package yet.
+
+[project]
+name = "effect-checker"
+version = "0.1.0"
+description = "A static checker for Effect rows carried in typing.Annotated, and the essays that explain it."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Bruce Eckel" }]
+requires-python = ">=3.14"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/BruceEckel/effect-checker"
+Book = "https://thinkinginpython.com/"
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+    "ty",
+    # tracking/effect_variable.py compares the Annotated row with a
+    # library that manages Effects. Nothing under checker/ imports it.
+    "stateless>=0.6.1",
+]
+
+# Each directory holds modules that import one another by bare name
+# (`from effect_table import ...`), so all three go on the import path.
+[tool.pytest.ini_options]
+pythonpath = ["utils", "checker", "tracking"]
+testpaths = ["checker"]
+
+# ty does not read pytest's pythonpath.
+[tool.ty.environment]
+extra-paths = ["utils", "checker", "tracking"]
+
+# The listings are 60 columns wide so that they read on a phone or an
+# e-ink reader without wrapping. tools/ruff.toml widens it for tools/.
+[tool.ruff]
+line-length = 60
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "N", "I", "UP", "A"]
+# N818: exception names need not end in "Error".
+ignore = ["N818"]
+
+# Imports stay grouped and sorted with no blank line between groups,
+# which keeps a listing dense.
+[tool.ruff.lint.isort]
+no-lines-before = [
+    "future", "standard-library", "third-party", "first-party", "local-folder",
+]
+lines-after-imports = 1
+
+# These files wrap a from-import in packed parentheses to fit 60
+# columns. Ruff accepts only one name per line for a wrapped import,
+# so import formatting is waived for them; the imports are sorted by
+# hand in isort order.
+[tool.ruff.lint.per-file-ignores]
+"**/effect_table.py" = ["I001"]
+"**/effect_variable.py" = ["I001"]
+"**/function_facts.py" = ["I001"]
+"**/local_types.py" = ["I001"]
