@@ -8,6 +8,10 @@ name: CI
 # the version uv.lock was made with. `uv sync --locked` fails when
 # pyproject.toml and uv.lock disagree, so a dependency change that
 # skipped `uv lock` is caught here.
+#
+# setup-uv is pinned to a full release tag. Since its v8 the action
+# publishes no moving major tag, so `@v10` does not exist, and each
+# release is immutable. A newer release is a hand edit of that line.
 
 on:
   push:
@@ -23,10 +27,10 @@ jobs:
       matrix:
         python-version: ["3.14", "3.15"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install uv and Python ${{ matrix.python-version }}
-        uses: astral-sh/setup-uv@v6
+        uses: astral-sh/setup-uv@v10.4.0
         with:
           python-version: ${{ matrix.python-version }}
 
