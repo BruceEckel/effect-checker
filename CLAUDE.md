@@ -75,6 +75,22 @@ URL in its chapters 01, 44, and 47. Neither repo checks the other's
 links: after renaming a heading here, grep the book's `Chapters/` for
 `effect-checker`.
 
+## Claims to probe again after a `ty` or Stateless upgrade
+
+`uv.lock` pins the tools, and `docs/effect_tracking.md` makes claims
+about them that carry no version string:
+
+- `reveal_type(ask)` reports `def ask(prompt: str) -> str`, and
+  `reveal_type(twice(hello))` reports
+  `Generator[Need[Console], Any, None]`.
+- `ty` and Pyright have no plugin interface; mypy has one.
+- `tracking/effect_variable.py` wraps its call in a declared
+  `hello_twice()`. Written inline as
+  `run(supply(Console())(twice)(hello))`, the call passes `ty` and
+  draws `reportArgumentType` from Pyright, which does not subtract the
+  `Need` through the generic. Keep the wrapper unless both checkers
+  accept the inline form.
+
 The essays' counts of calls in "the book's chapter listings" (roughly
 6,800, nearly four in five resolving by name) were measured in the
 book repo and cannot be re-measured here.
