@@ -22,7 +22,7 @@ This project asks how much of it you can have with the Python of today.
   and reports each declared row that the function's body exceeds.
 
 Both essays began as appendices to the book [Thinking in Python](https://thinkinginpython.com/),
-and they assume the four chapters of its Effects part.
+and they assume the four chapters of its Effects part, which you can read online at that link.
 The book's license, CC BY-NC-ND, rules out commercial use and the distribution of changed versions.
 The essays and the code live here under the MIT license, so you can use and change them.
 
@@ -103,7 +103,12 @@ and when a program prints something other than its `#:` lines.
 
 ## Running It
 
-The project uses [uv](https://docs.astral.sh/uv/) and needs Python 3.14 or later.
+The project stands alone.
+You need [uv](https://docs.astral.sh/uv/) and Python 3.14 or later,
+and no copy of the book or of its repository.
+`uv sync` installs pytest, ruff, ty, and [Stateless](https://github.com/suned/stateless) from PyPI.
+The checker, in `checker/` and `utils/`, imports the standard library alone.
+Stateless serves one program, `tracking/effect_variable.py`.
 
 ```text
 uv sync

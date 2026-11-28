@@ -2,9 +2,29 @@
 
 Two essays in `docs/` and the code they walk through. Until 2026-11-28
 they were appendices A and B of Thinking in Python
-(`C:\git\ThinkingInPython`); Bruce moved them here so the code could
-carry the MIT license. Bruce's writing style rules in the global
-`~/.claude/CLAUDE.md` apply to the essays and the README.
+(`https://github.com/BruceEckel/ThinkingInPython`); Bruce moved them
+here so the code could carry the MIT license. Bruce's writing style
+rules in the global `~/.claude/CLAUDE.md` apply to the essays and the
+README.
+
+## This project stands alone
+
+Nothing here imports from the book's repo, reads a file in it, or
+needs it installed. A fresh clone, `uv sync`, and the four checks
+below are the whole setup, and CI runs them on a runner that holds
+this repo and nothing else. Keep it that way:
+
+- Every dependency comes from PyPI (`uv.lock` has no path or git
+  source). `checker/` and `utils/` import the standard library and
+  one another; `pytest` serves the tests, and Stateless serves one
+  program, `tracking/effect_variable.py`.
+- The two book helpers the code uses, `record.py` and `result.py`,
+  are copies in `utils/`. Never replace a copy with a path into the
+  book's `Examples/`.
+- `tools/check_docs.py` and `tools/run.py` find the repo root from
+  their own location and read nothing outside it.
+- The essays link the book's site for background reading. A link is
+  the only tie: no listing, test, or tool follows one.
 
 ## Source of truth: the `.py` files, not the essays
 
@@ -73,9 +93,10 @@ The essays link the book's chapters at `https://thinkinginpython.com/`
 by page and anchor, and the book links this repo's essays by GitHub
 URL in its chapters 01, 44, and 47 and in its README. A renamed file
 or heading under `docs/` breaks those links, and GitHub still serves
-the page for a missing anchor, so nothing fails. After such a rename
-run `uv run tip effect-links` in `C:\git\ThinkingInPython`, which
-checks the book's URLs against this clone. Nothing checks the links
+the page for a missing anchor, so nothing fails. That check belongs to
+the book: in a clone of the book's repo that sits beside this one,
+`uv run tip effect-links` compares the book's URLs with this clone.
+It is the book's tool and optional here. Nothing checks the links
 that run the other way, from the essays to the book's site.
 
 ## Claims to probe again after a `ty` or Stateless upgrade
