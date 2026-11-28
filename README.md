@@ -1,5 +1,7 @@
 # effect-checker
 
+[![CI](https://github.com/BruceEckel/effect-checker/actions/workflows/ci.yml/badge.svg)](https://github.com/BruceEckel/effect-checker/actions/workflows/ci.yml)
+
 A static checker for Effect rows written in Python's `typing.Annotated`,
 and the two essays that explain it.
 
