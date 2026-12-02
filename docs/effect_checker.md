@@ -110,6 +110,9 @@ STDLIB: Final[Table] = {
     "time.sleep": names(Clock),
     "time.perf_counter": names(Clock),
     "datetime.datetime.now": names(Clock),
+    "datetime.datetime.today": names(Clock),
+    "datetime.datetime.utcnow": names(Clock),
+    "datetime.date.today": names(Clock),
     "random.*": names(Random),
     "os.environ.*": names(Environment),
     "os.getenv": names(Environment),
@@ -181,6 +184,9 @@ from effect_table import STDLIB, UNKNOWN, lookup, names
         ("pathlib.Path.read_text", {"FileSystem"}),
         ("pathlib.Path.with_suffix", set()),
         ("time.time", {"Clock"}),
+        ("datetime.date.today", {"Clock"}),
+        ("datetime.datetime.today", {"Clock"}),
+        ("datetime.datetime.utcnow", {"Clock"}),
         ("os.path.join", set()),
         ("os.remove", {"FileSystem"}),
     ],
@@ -372,15 +378,25 @@ def test_imports_map_local_names_to_full_names() -> None:
         "import os\n"
         "import os.path as p\n"
         "from os import remove as rm\n"
+        "import datetime as dt\n"
+        "from datetime import date\n"
     )
     assert imports_of(tree) == {
         "os": "os",
         "p": "os.path",
         "rm": "os.remove",
+        "dt": "datetime",
+        "date": "datetime.date",
     }
 
 def callee(call: str, types: dict[str, str]) -> str:
-    names = {"rm": "os.remove", "time": "time"}
+    names = {
+        "rm": "os.remove",
+        "time": "time",
+        "dt": "datetime",
+        "date": "datetime.date",
+        "datetime": "datetime.datetime",
+    }
     scope = Scope("m", names, frozenset({"local"}), types)
     node = ast.parse(call, mode="eval").body
     assert isinstance(node, ast.Call)
@@ -397,6 +413,9 @@ def callee(call: str, types: dict[str, str]) -> str:
         ("[].append(1)", "builtins.list.append"),
         ("dict.fromkeys(xs)", "builtins.dict.fromkeys"),
         ("p.read_text()", "pathlib.Path.read_text"),
+        ("date.today()", "datetime.date.today"),
+        ("dt.datetime.today()", "datetime.datetime.today"),
+        ("datetime.utcnow()", "datetime.datetime.utcnow"),
         ("action(x)", UNRESOLVED),
         ("q.anything()", UNRESOLVED),
         ("f()()", UNRESOLVED),

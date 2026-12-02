@@ -8,15 +8,25 @@ def test_imports_map_local_names_to_full_names() -> None:
         "import os\n"
         "import os.path as p\n"
         "from os import remove as rm\n"
+        "import datetime as dt\n"
+        "from datetime import date\n"
     )
     assert imports_of(tree) == {
         "os": "os",
         "p": "os.path",
         "rm": "os.remove",
+        "dt": "datetime",
+        "date": "datetime.date",
     }
 
 def callee(call: str, types: dict[str, str]) -> str:
-    names = {"rm": "os.remove", "time": "time"}
+    names = {
+        "rm": "os.remove",
+        "time": "time",
+        "dt": "datetime",
+        "date": "datetime.date",
+        "datetime": "datetime.datetime",
+    }
     scope = Scope("m", names, frozenset({"local"}), types)
     node = ast.parse(call, mode="eval").body
     assert isinstance(node, ast.Call)
@@ -33,6 +43,9 @@ def callee(call: str, types: dict[str, str]) -> str:
         ("[].append(1)", "builtins.list.append"),
         ("dict.fromkeys(xs)", "builtins.dict.fromkeys"),
         ("p.read_text()", "pathlib.Path.read_text"),
+        ("date.today()", "datetime.date.today"),
+        ("dt.datetime.today()", "datetime.datetime.today"),
+        ("datetime.utcnow()", "datetime.datetime.utcnow"),
         ("action(x)", UNRESOLVED),
         ("q.anything()", UNRESOLVED),
         ("f()()", UNRESOLVED),
